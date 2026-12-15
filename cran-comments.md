@@ -17,10 +17,10 @@ This is a resubmission of version 1.0-1. As requested in the review:
 # Test environments
 
 * Local Ubuntu 24.04.5 LTS, R 4.6.2
-* GitHub Actions, Ubuntu 26.04.1 LTS, R-devel (2026-11-19 r90939)
+* GitHub Actions, Ubuntu 26.04.1 LTS, R-devel (2026-12-13 r91077)
 * GitHub Actions, Ubuntu 26.04.1 LTS, R 4.6.2
 * GitHub Actions, Ubuntu 26.04.1 LTS, R 4.5.3
-* GitHub Actions, macOS Tahoe 26.7.2 (arm64), R 4.6.2
+* GitHub Actions, macOS Tahoe 26.7.3 (arm64), R 4.6.2
 * GitHub Actions, Windows Server 2022, R 4.6.2
 
 All environments used 'twdtw' 1.1-0 from CRAN.
