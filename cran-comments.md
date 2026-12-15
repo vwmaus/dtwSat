@@ -4,8 +4,13 @@ This is a resubmission of version 1.0-1. As requested in the review:
 
 * The examples are no longer wrapped in \dontrun{}. The same example is in
   three help pages, `twdtw_knn.stars`, `twdtw_knn_predict.stars`, and
-  `plot.twdtw_knn`, and it runs in 3 to 4 seconds on each page in our local
-  check with `--as-cran`.
+  `plot.twdtw_knn`. The automatic check of our upload on 2026-12-15 reported
+  5.3 seconds for the example of `plot.twdtw_knn` on Debian. The second part
+  of the example, which shows further options of the model and the
+  classification of a data cube that is not in memory, is now in
+  \donttest{}. The rest runs in less than 2 seconds on each page in our local
+  check with `--as-cran`, and the whole example passes the check with
+  `--run-donttest`.
 
 * The parts of the example that need the suggested packages 'mgcv' and
   'tibble' are wrapped in `if (requireNamespace("mgcv", quietly = TRUE)) {}`
