@@ -33,7 +33,7 @@ Time Warping (TWDTW) [@Maus:2016; @Maus:2019] with Dynamic Time Warping (DTW),
 with random forest, and with a support vector machine (SVM), using the example 
 data that come with `dtwSat`. It gives an idea of the accuracy and of the processing 
 time of each method. The data set is small, so the results are an illustration and 
-not an assessment of the methods.W
+not an assessment of the methods.
 
 ## Data
 
