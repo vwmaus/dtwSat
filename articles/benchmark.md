@@ -214,11 +214,11 @@ knitr::kable(processing_time, digits = 2)
 
 |                     | Training | Prediction | Total |
 |:--------------------|---------:|-----------:|------:|
-| TWDTW, GAM patterns |     0.23 |       0.10 |  0.33 |
-| TWDTW, all samples  |     0.01 |       3.79 |  3.80 |
-| DTW, GAM patterns   |     0.23 |      20.59 | 20.82 |
-| Random forest       |     0.33 |       0.08 |  0.40 |
-| SVM                 |     0.02 |       0.64 |  0.66 |
+| TWDTW, GAM patterns |     0.24 |       0.12 |  0.36 |
+| TWDTW, all samples  |     0.01 |       4.49 |  4.50 |
+| DTW, GAM patterns   |     0.24 |      22.42 | 22.66 |
+| Random forest       |     0.41 |       0.13 |  0.54 |
+| SVM                 |     0.02 |       0.39 |  0.41 |
 
 The table has the time in seconds. The models use their time in
 different ways:
