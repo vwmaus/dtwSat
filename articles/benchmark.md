@@ -6,7 +6,7 @@ Dynamic Time Warping (DTW), with random forest, and with a support
 vector machine (SVM), using the example data that come with `dtwSat`. It
 gives an idea of the accuracy and of the processing time of each method.
 The data set is small, so the results are an illustration and not an
-assessment of the methods.W
+assessment of the methods.
 
 ## Data
 
@@ -214,11 +214,11 @@ knitr::kable(processing_time, digits = 2)
 
 |                     | Training | Prediction | Total |
 |:--------------------|---------:|-----------:|------:|
-| TWDTW, GAM patterns |     0.34 |       0.12 |  0.46 |
-| TWDTW, all samples  |     0.01 |       4.77 |  4.78 |
-| DTW, GAM patterns   |     0.30 |      27.69 | 27.99 |
-| Random forest       |     0.37 |       0.29 |  0.66 |
-| SVM                 |     0.02 |       0.22 |  0.25 |
+| TWDTW, GAM patterns |     0.23 |       0.10 |  0.33 |
+| TWDTW, all samples  |     0.01 |       3.79 |  3.80 |
+| DTW, GAM patterns   |     0.23 |      20.59 | 20.82 |
+| Random forest       |     0.33 |       0.08 |  0.40 |
+| SVM                 |     0.02 |       0.64 |  0.66 |
 
 The table has the time in seconds. The models use their time in
 different ways:

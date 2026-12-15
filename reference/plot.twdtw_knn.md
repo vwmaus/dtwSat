@@ -49,8 +49,6 @@ displaying the temporal patterns.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-
 # Read training samples
 samples_path <-
   system.file("mato_grosso_brazil/samples.gpkg", package = "dtwSat")
@@ -74,27 +72,72 @@ dc <- read_stars(tif_files,
 dc <- st_set_dimensions(dc, 3, c("EVI", "NDVI", "RED", "BLUE", "NIR", "MIR"))
 dc <- split(dc, c("band"))
 
-# Create a model with one temporal pattern for each label
-m <- twdtw_knn(
- x = dc,
- y = samples,
- resampling_fun = function(data) mgcv::gam(y ~ s(x), data = data),
- cycle_length = 'year',
- time_scale = 'day',
- time_weight = c(steepness = 0.1, midpoint = 50))
+# Create a model with one temporal pattern for each label, smoothed with
+# a generalized additive model of the package mgcv
+if (requireNamespace("mgcv", quietly = TRUE)) {
 
-print(m)
+  m <- twdtw_knn(
+   x = dc,
+   y = samples,
+   resampling_fun = function(data) mgcv::gam(y ~ s(x), data = data),
+   cycle_length = 'year',
+   time_scale = 'day',
+   time_weight = c(steepness = 0.1, midpoint = 50))
 
-# Visualize model patterns
-plot(m)
+  print(m)
 
-# Classify satellite images
-system.time(lu <- predict(m, newdata = dc))
+  # Visualize model patterns
+  print(plot(m))
 
-# Visualise land use classification
-ggplot() +
-  geom_stars(data = lu["prediction"]) +
-  theme_minimal()
+  # Classify satellite images
+  print(system.time(lu <- predict(m, newdata = dc)))
+
+  # Visualise land use classification. geom_stars() of the package stars
+  # needs the package tibble
+  if (requireNamespace("tibble", quietly = TRUE)) {
+    print(ggplot() +
+            geom_stars(data = lu["prediction"]) +
+            theme_minimal())
+  }
+
+}
+#> 
+#> Model of class 'twdtw_knn'
+#> ----------------------------
+#> Call:
+#> twdtw_knn(x = dc, y = samples, time_weight = c(steepness = 0.1, midpoint = 50), cycle_length = "year", 
+#>     time_scale = "day", resampling_fun = function(data) mgcv::gam(y ~ s(x), data = data))
+#> 
+#> Data:
+#>   5 temporal patterns, one for each label created with 'resampling_fun'
+#>   Bands: EVI, NDVI, RED, BLUE, NIR, MIR 
+#> 
+#>           label patterns observations       from         to
+#>   Cotton-fallow        1           23 1970-09-14 1971-08-29
+#>          Forest        1           23 1970-09-14 1971-08-29
+#>  Soybean-cotton        1           23 1970-09-14 1971-08-29
+#>   Soybean-maize        1           23 1970-09-14 1971-08-29
+#>  Soybean-millet        1           23 1970-09-14 1971-08-29
+#> 
+#> Root Mean Squared Error (RMSE) of smooth models:
+#>      Cotton-fallow     Forest Soybean-cotton Soybean-millet Soybean-maize
+#> EVI     0.07136100 0.07548927     0.09837789     0.08226513    0.07525433
+#> NDVI    0.06365170 0.07833016     0.08682990     0.09166950    0.07688487
+#> RED     0.02652048 0.01965245     0.02423174     0.02349431    0.02919917
+#> BLUE    0.03433816 0.02759463     0.02846576     0.02259862    0.03894198
+#> NIR     0.06386263 0.04957903     0.06525658     0.05132751    0.05900557
+#> MIR     0.03972322 0.03681205     0.03498298     0.04140825    0.03800280
+#> 
+#> TWDTW Arguments:
+#>  - time_weight: c(steepness=0.1, midpoint=50)
+#>  - cycle_length: year
+#>  - time_scale: day
+#>  - origin: NULL
+#>  - max_elapsed: Inf
+
+#>    user  system elapsed 
+#>   0.015   0.000   0.015 
+
 
 # Create a model with a custom resampling function:
 # the mean of the samples on each date
@@ -106,6 +149,7 @@ m <- twdtw_knn(x = dc,
  time_weight = c(steepness = 0.1, midpoint = 50))
 
 plot(m)
+
 
 # Create a model that keeps the time series of all samples
 # and classify with the three nearest samples
@@ -130,15 +174,17 @@ dc_proxy <- st_set_dimensions(dc_proxy, "band",
 dc_proxy <- split(dc_proxy, c("band"))[1:6]
 
 # The model reads the rows of the images that have samples
-m <- twdtw_knn(x = dc_proxy,
- y = samples,
- resampling_fun = function(data) mgcv::gam(y ~ s(x), data = data),
- cycle_length = 'year',
- time_scale = 'day',
- time_weight = c(steepness = 0.1, midpoint = 50))
+if (requireNamespace("mgcv", quietly = TRUE)) {
 
-# The images are read and classified in blocks of 10 rows
-lu <- predict(m, newdata = dc_proxy, chunk_size = 10)
+  m <- twdtw_knn(x = dc_proxy,
+   y = samples,
+   resampling_fun = function(data) mgcv::gam(y ~ s(x), data = data),
+   cycle_length = 'year',
+   time_scale = 'day',
+   time_weight = c(steepness = 0.1, midpoint = 50))
 
-} # }
+  # The images are read and classified in blocks of 10 rows
+  lu <- predict(m, newdata = dc_proxy, chunk_size = 10)
+
+}
 ```

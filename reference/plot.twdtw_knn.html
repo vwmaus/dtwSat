@@ -90,9 +90,7 @@ If NULL (default), all available bands or indices in the data will be plotted.</
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Read training samples</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Read training samples</span></span></span>
 <span class="r-in"><span><span class="va">samples_path</span> <span class="op">&lt;-</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"mato_grosso_brazil/samples.gpkg"</span>, package <span class="op">=</span> <span class="st">"dtwSat"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
@@ -115,27 +113,72 @@ If NULL (default), all available bands or indices in the data will be plotted.</
 <span class="r-in"><span><span class="va">dc</span> <span class="op">&lt;-</span> <span class="fu">st_set_dimensions</span><span class="op">(</span><span class="va">dc</span>, <span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EVI"</span>, <span class="st">"NDVI"</span>, <span class="st">"RED"</span>, <span class="st">"BLUE"</span>, <span class="st">"NIR"</span>, <span class="st">"MIR"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">dc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">dc</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"band"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Create a model with one temporal pattern for each label</span></span></span>
-<span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">twdtw_knn</span><span class="op">(</span></span></span>
-<span class="r-in"><span> x <span class="op">=</span> <span class="va">dc</span>,</span></span>
-<span class="r-in"><span> y <span class="op">=</span> <span class="va">samples</span>,</span></span>
-<span class="r-in"><span> resampling_fun <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="fu">mgcv</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">gam</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fu">s</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span> cycle_length <span class="op">=</span> <span class="st">'year'</span>,</span></span>
-<span class="r-in"><span> time_scale <span class="op">=</span> <span class="st">'day'</span>,</span></span>
-<span class="r-in"><span> time_weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>steepness <span class="op">=</span> <span class="fl">0.1</span>, midpoint <span class="op">=</span> <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Create a model with one temporal pattern for each label, smoothed with</span></span></span>
+<span class="r-in"><span><span class="co"># a generalized additive model of the package mgcv</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"mgcv"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">twdtw_knn</span><span class="op">(</span></span></span>
+<span class="r-in"><span>   x <span class="op">=</span> <span class="va">dc</span>,</span></span>
+<span class="r-in"><span>   y <span class="op">=</span> <span class="va">samples</span>,</span></span>
+<span class="r-in"><span>   resampling_fun <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="fu">mgcv</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">gam</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fu">s</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>   cycle_length <span class="op">=</span> <span class="st">'year'</span>,</span></span>
+<span class="r-in"><span>   time_scale <span class="op">=</span> <span class="st">'day'</span>,</span></span>
+<span class="r-in"><span>   time_weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>steepness <span class="op">=</span> <span class="fl">0.1</span>, midpoint <span class="op">=</span> <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Visualize model patterns</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Classify satellite images</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="va">lu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m</span>, newdata <span class="op">=</span> <span class="va">dc</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="co"># Visualize model patterns</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Visualise land use classification</span></span></span>
-<span class="r-in"><span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">geom_stars</span><span class="op">(</span>data <span class="op">=</span> <span class="va">lu</span><span class="op">[</span><span class="st">"prediction"</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="co"># Classify satellite images</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="va">lu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m</span>, newdata <span class="op">=</span> <span class="va">dc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="co"># Visualise land use classification. geom_stars() of the package stars</span></span></span>
+<span class="r-in"><span>  <span class="co"># needs the package tibble</span></span></span>
+<span class="r-in"><span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"tibble"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>            <span class="fu">geom_stars</span><span class="op">(</span>data <span class="op">=</span> <span class="va">lu</span><span class="op">[</span><span class="st">"prediction"</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>            <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">}</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Model of class 'twdtw_knn'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Call:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> twdtw_knn(x = dc, y = samples, time_weight = c(steepness = 0.1, midpoint = 50), cycle_length = "year", </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     time_scale = "day", resampling_fun = function(data) mgcv::gam(y ~ s(x), data = data))</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Data:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   5 temporal patterns, one for each label created with 'resampling_fun'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Bands: EVI, NDVI, RED, BLUE, NIR, MIR </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           label patterns observations       from         to</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Cotton-fallow        1           23 1970-09-14 1971-08-29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          Forest        1           23 1970-09-14 1971-08-29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Soybean-cotton        1           23 1970-09-14 1971-08-29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Soybean-maize        1           23 1970-09-14 1971-08-29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Soybean-millet        1           23 1970-09-14 1971-08-29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Root Mean Squared Error (RMSE) of smooth models:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      Cotton-fallow     Forest Soybean-cotton Soybean-millet Soybean-maize</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> EVI     0.07136100 0.07548927     0.09837789     0.08226513    0.07525433</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NDVI    0.06365170 0.07833016     0.08682990     0.09166950    0.07688487</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RED     0.02652048 0.01965245     0.02423174     0.02349431    0.02919917</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BLUE    0.03433816 0.02759463     0.02846576     0.02259862    0.03894198</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NIR     0.06386263 0.04957903     0.06525658     0.05132751    0.05900557</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> MIR     0.03972322 0.03681205     0.03498298     0.04140825    0.03800280</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> TWDTW Arguments:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  - time_weight: c(steepness=0.1, midpoint=50)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  - cycle_length: year</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  - time_scale: day</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  - origin: NULL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  - max_elapsed: Inf</span>
+<span class="r-plt img"><img src="plot.twdtw_knn-1.png" alt="" width="700" height="433"></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    user  system elapsed </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.015   0.000   0.015 </span>
+<span class="r-plt img"><img src="plot.twdtw_knn-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Create a model with a custom resampling function:</span></span></span>
 <span class="r-in"><span><span class="co"># the mean of the samples on each date</span></span></span>
@@ -147,6 +190,7 @@ If NULL (default), all available bands or indices in the data will be plotted.</
 <span class="r-in"><span> time_weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>steepness <span class="op">=</span> <span class="fl">0.1</span>, midpoint <span class="op">=</span> <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot.twdtw_knn-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Create a model that keeps the time series of all samples</span></span></span>
 <span class="r-in"><span><span class="co"># and classify with the three nearest samples</span></span></span>
@@ -171,17 +215,19 @@ If NULL (default), all available bands or indices in the data will be plotted.</
 <span class="r-in"><span><span class="va">dc_proxy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">dc_proxy</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"band"</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The model reads the rows of the images that have samples</span></span></span>
-<span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">twdtw_knn</span><span class="op">(</span>x <span class="op">=</span> <span class="va">dc_proxy</span>,</span></span>
-<span class="r-in"><span> y <span class="op">=</span> <span class="va">samples</span>,</span></span>
-<span class="r-in"><span> resampling_fun <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="fu">mgcv</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">gam</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fu">s</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span> cycle_length <span class="op">=</span> <span class="st">'year'</span>,</span></span>
-<span class="r-in"><span> time_scale <span class="op">=</span> <span class="st">'day'</span>,</span></span>
-<span class="r-in"><span> time_weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>steepness <span class="op">=</span> <span class="fl">0.1</span>, midpoint <span class="op">=</span> <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"mgcv"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># The images are read and classified in blocks of 10 rows</span></span></span>
-<span class="r-in"><span><span class="va">lu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m</span>, newdata <span class="op">=</span> <span class="va">dc_proxy</span>, chunk_size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">twdtw_knn</span><span class="op">(</span>x <span class="op">=</span> <span class="va">dc_proxy</span>,</span></span>
+<span class="r-in"><span>   y <span class="op">=</span> <span class="va">samples</span>,</span></span>
+<span class="r-in"><span>   resampling_fun <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="fu">mgcv</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">gam</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fu">s</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>   cycle_length <span class="op">=</span> <span class="st">'year'</span>,</span></span>
+<span class="r-in"><span>   time_scale <span class="op">=</span> <span class="st">'day'</span>,</span></span>
+<span class="r-in"><span>   time_weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>steepness <span class="op">=</span> <span class="fl">0.1</span>, midpoint <span class="op">=</span> <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span>  <span class="co"># The images are read and classified in blocks of 10 rows</span></span></span>
+<span class="r-in"><span>  <span class="va">lu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m</span>, newdata <span class="op">=</span> <span class="va">dc_proxy</span>, chunk_size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
