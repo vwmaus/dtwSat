@@ -136,9 +136,10 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
 #>  - max_elapsed: Inf
 
 #>    user  system elapsed 
-#>   0.018   0.000   0.018 
+#>   0.015   0.000   0.015 
 
 
+# \donttest{
 # Create a model with a custom resampling function:
 # the mean of the samples on each date
 m <- twdtw_knn(x = dc,
@@ -187,4 +188,5 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
   lu <- predict(m, newdata = dc_proxy, chunk_size = 10)
 
 }
+# }
 ```
