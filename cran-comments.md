@@ -1,3 +1,19 @@
+# Resubmission
+
+This is a resubmission of version 1.0-1. As requested in the review:
+
+* The examples are no longer wrapped in \dontrun{}. The same example is in
+  three help pages, `twdtw_knn.stars`, `twdtw_knn_predict.stars`, and
+  `plot.twdtw_knn`, and it runs in 3 to 4 seconds on each page in our local
+  check with `--as-cran`.
+
+* The parts of the example that need the suggested packages 'mgcv' and
+  'tibble' are wrapped in `if (requireNamespace("mgcv", quietly = TRUE)) {}`
+  and `if (requireNamespace("tibble", quietly = TRUE)) {}`. 'tibble' is needed
+  by `stars::geom_stars()`, which draws the land use map. Without these
+  packages, the rest of the example runs, which we checked with
+  `_R_CHECK_DEPENDS_ONLY_=true`.
+
 # Test environments
 
 * Local Ubuntu 24.04.5 LTS, R 4.6.2
