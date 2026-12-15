@@ -82,6 +82,7 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
 
 }
 
+\donttest{
 # Create a model with a custom resampling function:
 # the mean of the samples on each date
 m <- twdtw_knn(x = dc,
@@ -128,6 +129,7 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
   # The images are read and classified in blocks of 10 rows
   lu <- predict(m, newdata = dc_proxy, chunk_size = 10)
 
+}
 }
 }
 \seealso{
