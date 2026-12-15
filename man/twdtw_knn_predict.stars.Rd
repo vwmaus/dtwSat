@@ -82,8 +82,6 @@ the bands after \code{split()}, as in the examples. \code{chunk_size} can also b
 that is in memory, to use less memory during the classification.
 }
 \examples{
-\dontrun{
-
 # Read training samples
 samples_path <-
   system.file("mato_grosso_brazil/samples.gpkg", package = "dtwSat")
@@ -107,27 +105,35 @@ dc <- read_stars(tif_files,
 dc <- st_set_dimensions(dc, 3, c("EVI", "NDVI", "RED", "BLUE", "NIR", "MIR"))
 dc <- split(dc, c("band"))
 
-# Create a model with one temporal pattern for each label
-m <- twdtw_knn(
- x = dc,
- y = samples,
- resampling_fun = function(data) mgcv::gam(y ~ s(x), data = data),
- cycle_length = 'year',
- time_scale = 'day',
- time_weight = c(steepness = 0.1, midpoint = 50))
+# Create a model with one temporal pattern for each label, smoothed with
+# a generalized additive model of the package mgcv
+if (requireNamespace("mgcv", quietly = TRUE)) {
 
-print(m)
+  m <- twdtw_knn(
+   x = dc,
+   y = samples,
+   resampling_fun = function(data) mgcv::gam(y ~ s(x), data = data),
+   cycle_length = 'year',
+   time_scale = 'day',
+   time_weight = c(steepness = 0.1, midpoint = 50))
 
-# Visualize model patterns
-plot(m)
+  print(m)
 
-# Classify satellite images
-system.time(lu <- predict(m, newdata = dc))
+  # Visualize model patterns
+  print(plot(m))
 
-# Visualise land use classification
-ggplot() +
-  geom_stars(data = lu["prediction"]) +
-  theme_minimal()
+  # Classify satellite images
+  print(system.time(lu <- predict(m, newdata = dc)))
+
+  # Visualise land use classification. geom_stars() of the package stars
+  # needs the package tibble
+  if (requireNamespace("tibble", quietly = TRUE)) {
+    print(ggplot() +
+            geom_stars(data = lu["prediction"]) +
+            theme_minimal())
+  }
+
+}
 
 # Create a model with a custom resampling function:
 # the mean of the samples on each date
@@ -163,15 +169,17 @@ dc_proxy <- st_set_dimensions(dc_proxy, "band",
 dc_proxy <- split(dc_proxy, c("band"))[1:6]
 
 # The model reads the rows of the images that have samples
-m <- twdtw_knn(x = dc_proxy,
- y = samples,
- resampling_fun = function(data) mgcv::gam(y ~ s(x), data = data),
- cycle_length = 'year',
- time_scale = 'day',
- time_weight = c(steepness = 0.1, midpoint = 50))
+if (requireNamespace("mgcv", quietly = TRUE)) {
 
-# The images are read and classified in blocks of 10 rows
-lu <- predict(m, newdata = dc_proxy, chunk_size = 10)
+  m <- twdtw_knn(x = dc_proxy,
+   y = samples,
+   resampling_fun = function(data) mgcv::gam(y ~ s(x), data = data),
+   cycle_length = 'year',
+   time_scale = 'day',
+   time_weight = c(steepness = 0.1, midpoint = 50))
+
+  # The images are read and classified in blocks of 10 rows
+  lu <- predict(m, newdata = dc_proxy, chunk_size = 10)
 
 }
 }
