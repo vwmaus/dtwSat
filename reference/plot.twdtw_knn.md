@@ -136,7 +136,7 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
 #>  - max_elapsed: Inf
 
 #>    user  system elapsed 
-#>   0.017   0.000   0.017 
+#>   0.018   0.000   0.018 
 
 
 # Create a model with a custom resampling function:
